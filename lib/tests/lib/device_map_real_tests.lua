@@ -9,9 +9,8 @@
 -- current behaviour and is labelled `-- characterisation`.
 
 local JSON_MODULE = "mosaic/lib/helpers/json"
--- include() resolves "mosaic/..." against '../../../' (run_tests.lua); the stock configs
--- therefore live at STOCK_DATA .. "config".
-local STOCK_DATA = "../../../mosaic/lib/"
+-- The test runners run from lib/tests; the stock configs are in lib/config.
+local STOCK_DATA = "../../lib/"
 
 local REPLACED_GLOBALS = {
   "device_map", "params", "norns", "note_players", "controlspec", "_menu",

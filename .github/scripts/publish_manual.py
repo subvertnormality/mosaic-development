@@ -14,7 +14,7 @@ MAX_ARCHIVE_BYTES = 1024 * 1024 * 1024
 MAX_FILES = 10000
 SHA256 = re.compile(r"^[0-9a-f]{64}$")
 GIT_SHA = re.compile(r"^(?:[0-9a-f]{40}|[0-9a-f]{64})$")
-PRODUCER_TOOLING_POLICY_VERSION = "codex-manual-tooling-allowlist-v2-reviewed"
+PRODUCER_TOOLING_POLICY_VERSION = "codex-manual-tooling-allowlist-v3-repository-migration"
 PRODUCER_TOOLING_ALLOWLISTS = {
     # 2026-10-06 (Claude, owner-requested CI gap fixes): manual-build.yml a3aa1d41... and manual-build.sh daa921e9...
     # re-pinned after splitting real-time audio into its own job (adopted via --adopt-audio-report) and adding the
@@ -32,13 +32,19 @@ PRODUCER_TOOLING_ALLOWLISTS = {
     # Registration preflights now precede all expensive native jobs.
     # 2026-10-12: manual-build.sh re-pinned after exporting the pinned emulator root to the final publication audit;
     # CI run 38189344038 reached the final audit but failed when frame_oracle had no MONOME_EMULATOR.
-    PRODUCER_TOOLING_POLICY_VERSION: {
+    "codex-manual-tooling-allowlist-v2-reviewed": {
         ".github/workflows/manual-build.yml": "dac8e7273ec776ef2d6a345ad6e610246da886c968f6a6f1d1e14865d9691c16",
         ".github/scripts/manual-build.sh": "417305e7738f4243e62921242440725a95087a58b0e609e6e1287e8eb86e98de",
         ".github/scripts/manual_artifact.py": "46bb7accfbe5fcf4a73523cc5d2d68473aa4bbba9c8c38db041ffdbf74828469",
         ".github/scripts/audio_bundle_reuse.py": "7ee1ba75f080312fec61f4f5fa83a1947997d7662f9790e6f38520a5683ce6c0",
         "manual/evidence/ci-recovery-20261012/audio-bundle-pin.json": "72a03bee85b5671600f72382342d2bfc778b07a8cb334bd14b908985756cbeb3",
     },
+}
+
+# v3 permits fresh recording when the optional pin is unavailable after a repository move.
+PRODUCER_TOOLING_ALLOWLISTS[PRODUCER_TOOLING_POLICY_VERSION] = {
+    **PRODUCER_TOOLING_ALLOWLISTS["codex-manual-tooling-allowlist-v2-reviewed"],
+    ".github/scripts/audio_bundle_reuse.py": "767f6c3edc3290cac684653b70f609c1a7412bba414f7712b0c5196a6f8e1234",
 }
 
 class Reject(ValueError):

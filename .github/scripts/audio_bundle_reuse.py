@@ -10,6 +10,7 @@ import os
 from pathlib import Path
 import re
 import urllib.request
+from urllib.error import HTTPError
 
 
 def require(condition, message):
@@ -42,7 +43,14 @@ def find_bundle(repository, identity, pin, api):
         return None
     validate_pin(pin)
     run_url = base + '/runs/' + str(pin['run_id'])
-    artifacts = api(run_url + '/artifacts?per_page=100').get('artifacts', [])
+    try:
+        artifacts = api(run_url + '/artifacts?per_page=100').get('artifacts', [])
+    except HTTPError as error:
+        if error.code == 404:
+            # A pinned run may be unavailable in the current repository.
+            # Let the caller record fresh audio in that case.
+            return None
+        raise
     matches = [a for a in artifacts if a.get('name') == pin['artifact_name'] and not a.get('expired')]
     if not matches:
         return None

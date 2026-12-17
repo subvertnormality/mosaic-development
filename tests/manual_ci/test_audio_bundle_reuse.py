@@ -5,6 +5,7 @@ import hashlib
 from pathlib import Path
 import tempfile
 import unittest
+from urllib.error import HTTPError
 import yaml
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -93,6 +94,17 @@ class AudioBundleReuseTests(unittest.TestCase):
     def test_expired_recording_is_unavailable(self):
         self.artifact['expired'] = True
         self.assertIsNone(self.find())
+
+    def test_pin_unavailable_in_this_repository_requires_a_new_recording(self):
+        # Characterises CI migration outside the manual.
+        def api(path):
+            if '/actions/artifacts?' in path:
+                return dict(artifacts=[])
+            self.assertEqual(path, '/repos/subvertnormality/mosaic-development/actions/runs/10/artifacts?per_page=100')
+            raise HTTPError(path, 404, 'Not Found', None, None)
+
+        self.assertIsNone(reuse.find_bundle('subvertnormality/mosaic-development',
+                                            'a' * 40, self.pin, api))
 
     def test_bundle_pin_rejects_changed_tar_or_report(self):
         with tempfile.TemporaryDirectory() as temp:

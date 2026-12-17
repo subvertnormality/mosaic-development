@@ -25,7 +25,7 @@
 --   1066 stop safety (play/stop stops only on long press or with K1 held)
 -- Press order for song slot copy: SEM-016 in docs/testing/decisions.md.
 
-local ROOT = "../../../mosaic/lib/"
+local ROOT = "../../lib/"
 
 local SAVED_GLOBALS = {
   "include", "press", "draw", "grid_abstraction",
