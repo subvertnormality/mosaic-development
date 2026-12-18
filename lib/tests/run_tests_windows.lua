@@ -67,9 +67,13 @@ luaunit = require('test.luaunit')
 
 -- global include function
 function include(file)
-  local dirs = {'..\\..\\..\\', '.\\test_artefacts\\norns_test_artefact\\lua\\extn\\'}
-  for _, dir in ipairs(dirs) do
-    local p = dir..file..'.lua'
+  local project_file = file:match("^mosaic[/\\](.+)$")
+  local paths = {
+    project_file and "../../" .. project_file or "../../../" .. file,
+    "./test_artefacts/norns_test_artefact/lua/extn/" .. file,
+  }
+  for _, path in ipairs(paths) do
+    local p = path .. '.lua'
     if util.file_exists(p) then
       return dofile(p)
     end
