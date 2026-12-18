@@ -36,7 +36,7 @@ def main():
     args.output.mkdir(parents=True, exist_ok=False)
     paths = list((ROOT/'lib/rhythm_doctor').glob('*.lua'))
     paths += list((ROOT/'tests/rhythm_doctor').glob('*.py'))
-    paths += list((ROOT/'tests/rhythm_doctor').glob('*.lua'))
+    paths += list((ROOT/'tests/rhythm_doctor/test').glob('*.lua'))
     paths += list((ROOT/'tests/rhythm_doctor').glob('*.c'))
     paths += list((ROOT/'tests/rhythm_doctor_server').glob('*.py'))
     for folder in ('rhythm_doctor', 'rhythm_doctor_tempo', 'rhythm_doctor_analysis',
@@ -44,7 +44,7 @@ def main():
         paths += [p for p in (ROOT/'tools'/folder).glob('*') if p.is_file()]
     identities = {str(p.relative_to(ROOT)): hashlib.sha256(p.read_bytes()).hexdigest()
                   for p in paths}
-    commands = [(name, ['lua', 'tests/rhythm_doctor/test_' + name + '.lua']) for name in LUA_TESTS]
+    commands = [(name, ['lua', 'tests/rhythm_doctor/test/test_' + name + '.lua']) for name in LUA_TESTS]
     selected = list(PYTHON_TESTS) + (list(NATIVE_TESTS) if args.native else [])
     if args.detector:
         selected.extend(('detector', 'nmf_template', 'adtof_evaluate', 'basic_pitch_adapter',

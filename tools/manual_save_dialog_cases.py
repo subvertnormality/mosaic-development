@@ -80,7 +80,7 @@ def save_dialog(c):
     original=fixture_origin_path(origin)
     assert sha(original)==origin['sha256']==manifest['original_files'][origin['original_name']]
     assert saved['Four notes.pset']==manifest['original_files']['Four notes.pset']
-    content=prove(c.data_directory/(NAME+'.ptn'),original,FIXTURE,ROOT/'tests/behaviour/persisted_digest.lua')
+    content=prove(c.data_directory/(NAME+'.ptn'),original,FIXTURE,ROOT/'tests/behaviour/test/persisted_digest.lua')
     for filename in saved:(witness/filename).write_bytes((c.data_directory/filename).read_bytes())
     c.ui.select_project_file('Four notes.ptn',returning=True)
     c.ui.expect_menu_label('Four notes.ptn')

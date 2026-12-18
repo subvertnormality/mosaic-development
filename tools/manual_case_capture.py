@@ -142,7 +142,7 @@ def load_extra_cases(paths,base,root=ROOT):
 def case_source_paths(root,plans):
  paths=[v for v in (root/"tests/behaviour").rglob("*.py") if not v.name.startswith("test_") and v.name not in ("suite.py","run.py")]
  # Stock Lua canonical oracle is selected only for the supplementary save case.
- if any(v["behaviour_case"]=="M-MANUAL-SAVE-DIALOG-001" for v in plans):paths.append(root/"tests/behaviour/persisted_digest.lua")
+ if any(v["behaviour_case"]=="M-MANUAL-SAVE-DIALOG-001" for v in plans):paths.append(root/"tests/behaviour/test/persisted_digest.lua")
  return paths
 def persist_start_sources(run,blobs,metadata=None):
  # Reserve the receipt before writing any source, preventing a failed retry from

@@ -35,6 +35,9 @@ HISTORICAL_TOOLING_PATHS = (
     "tests/behaviour/ci/compare_ptn_graph.lua",
 )
 
+CURRENT_TOOLING_PATHS = (*HISTORICAL_TOOLING_PATHS[:2],
+                         "tests/behaviour/test/ci/compare_ptn_graph.lua")
+
 
 def require(condition, message):
     if not condition:
@@ -179,12 +182,12 @@ def import_targeted(download, output, run_id, before_sha, after_sha, case_ids,
     historical = "historical_tooling_paths" in source_delta
     tooling = report.get("tooling")
     if historical:
-        require(source_delta["historical_tooling_paths"] == sorted(HISTORICAL_TOOLING_PATHS)
-                and isinstance(tooling, dict) and set(tooling) == {"sha", "sha256"}
+        require(isinstance(tooling, dict) and set(tooling) == {"sha", "sha256"}
                 and isinstance(tooling["sha"], str) and SHA.fullmatch(tooling["sha"])
                 and tooling["sha"] not in (before_sha, after_sha)
                 and isinstance(tooling["sha256"], dict)
-                and set(tooling["sha256"]) == set(HISTORICAL_TOOLING_PATHS)
+                and source_delta["historical_tooling_paths"] == sorted(tooling["sha256"])
+                and set(tooling["sha256"]) in (set(HISTORICAL_TOOLING_PATHS), set(CURRENT_TOOLING_PATHS))
                 and all(isinstance(value, str) and SHA256.fullmatch(value)
                         for value in tooling["sha256"].values())
                 and repeat.get("tooling_sha") == tooling["sha"],

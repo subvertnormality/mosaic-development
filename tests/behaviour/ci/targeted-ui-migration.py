@@ -36,8 +36,9 @@ QUALIFIED_RUNTIME = {"real-time": "qualified", "controlled-experimental": "quali
 PINNED_GATE_PATHS = (
     "tests/behaviour/ui_migration_gate.py",
     "tests/behaviour/ci/targeted-ui-migration.py",
-    "tests/behaviour/ci/compare_ptn_graph.lua",
+    "tests/behaviour/test/ci/compare_ptn_graph.lua",
 )
+HISTORICAL_GATE_PATHS = (*PINNED_GATE_PATHS[:2], "tests/behaviour/ci/compare_ptn_graph.lua")
 HISTORICAL_ALLOWLIST_PATH = "tests/behaviour/ui_migration_allowlist.json"
 HARMONY_ORACLE_PATH = "tests/behaviour/test_harmony_persistence_oracle.py"
 HARMONY_OWNER_CASES = frozenset({
@@ -440,7 +441,7 @@ def check_source_delta(before, after, cases, *, historical=False):
                 path=HARMONY_ORACLE_PATH,
                 before_blob=HARMONY_ORACLE_BLOBS[0],
                 after_blob=HARMONY_ORACLE_BLOBS[1])
-    permitted = allowed | (set(PINNED_GATE_PATHS) if historical else set())
+    permitted = allowed | (set(PINNED_GATE_PATHS + HISTORICAL_GATE_PATHS) if historical else set())
     if historical_allowlist is not None:
         permitted.add(HISTORICAL_ALLOWLIST_PATH)
     unexpected = sorted(set(changed_tests) - permitted)
@@ -466,7 +467,8 @@ def historical_tooling_identity(root, expected):
     """Verify the clean pinned checkout that supplies the current comparison gate."""
     actual = source_identity(root, expected)
     hashes = {}
-    for relative in PINNED_GATE_PATHS:
+    paths = PINNED_GATE_PATHS if (root / PINNED_GATE_PATHS[2]).exists() else HISTORICAL_GATE_PATHS
+    for relative in paths:
         path = root / relative
         require(path.is_file(), "pinned tooling file is missing: " + relative)
         require(not path.is_symlink(), "pinned tooling file is a symlink: " + relative)

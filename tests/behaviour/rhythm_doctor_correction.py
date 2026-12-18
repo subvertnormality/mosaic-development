@@ -48,7 +48,7 @@ def inject_bank(ptn):
     interpreter = shutil.which("lua5.3") or shutil.which("lua")
     if not interpreter:
         raise AssertionError("no Lua interpreter available to seed the bank")
-    done = subprocess.run([interpreter, str(REPO / "tests/behaviour/fixtures/inject_ready_bank.lua"),
+    done = subprocess.run([interpreter, str(REPO / "tests/behaviour/test/fixtures/inject_ready_bank.lua"),
                            str(ptn), norns_lua],
                           cwd=str(REPO), capture_output=True, text=True)
     if done.returncode != 0:

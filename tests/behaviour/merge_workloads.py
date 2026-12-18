@@ -16,7 +16,7 @@ maintainer); host results never stand in for it.
 """
 from pathlib import Path
 
-WORKLOAD_LUA = Path(__file__).resolve().parent / 'merge_device_workload.lua'
+WORKLOAD_LUA = Path(__file__).resolve().parent / 'test' / 'merge_device_workload.lua'
 TEMPO_BPM = 130
 DEFAULT_SECONDS = 8
 LEADER = 1
@@ -111,7 +111,7 @@ def lua_string_literal(text):
 # The runner installs the committed tree at this path with a verified hash
 # manifest, so the workload is loaded from the device with dofile: sent inline
 # it is one ~10 KB Maiden line, beyond matron's 4096-byte REPL buffer.
-DEVICE_WORKLOAD_PATH = '/home/we/dust/code/mosaic/tests/behaviour/merge_device_workload.lua'
+DEVICE_WORKLOAD_PATH = '/home/we/dust/code/mosaic/tests/behaviour/test/merge_device_workload.lua'
 
 
 def install_command(path=DEVICE_WORKLOAD_PATH):

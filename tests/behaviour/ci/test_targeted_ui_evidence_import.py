@@ -22,7 +22,7 @@ TOOLING = "c" * 40
 TOOLING_PATHS = (
     "tests/behaviour/ui_migration_gate.py",
     "tests/behaviour/ci/targeted-ui-migration.py",
-    "tests/behaviour/ci/compare_ptn_graph.lua",
+    "tests/behaviour/test/ci/compare_ptn_graph.lua",
 )
 
 

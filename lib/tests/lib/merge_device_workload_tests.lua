@@ -3,7 +3,7 @@
 -- characterisation of the approved plan, README "Merge Shape" defers the
 -- Interlock claims to it). The device campaign (tests/behaviour/
 -- hardware_performance.py, PERF-MERGE-HW-*) sends
--- tests/behaviour/merge_device_workload.lua to the norns; this runs the very
+-- tests/behaviour/test/merge_device_workload.lua to the norns; this runs the very
 -- same chunk against the production modules in the host harness and proves the
 -- per-admission semantics the device assertions expect: supported status,
 -- leader-cycle and anchor counts at the budget, zero leader-plan builds, every
@@ -16,7 +16,7 @@ local merge_timeline = include("mosaic/lib/musical_merge/timeline")
 
 local function workload()
   _MOSAIC_MERGE_WORKLOAD = nil
-  local value = dofile("../../tests/behaviour/merge_device_workload.lua")
+  local value = dofile("../../tests/behaviour/test/merge_device_workload.lua")
   luaunit.assert_is(_MOSAIC_MERGE_WORKLOAD, value)
   return value
 end

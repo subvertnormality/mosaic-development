@@ -12,8 +12,8 @@ class HardwareCoreRunnerTests(unittest.TestCase):
             self.assertIn(relative, run_hardware_core.FILES)
 
     def test_norns_global_include_is_disabled_for_isolated_component_tests(self):
-        command = run_hardware_core.isolated_lua_command("/tmp/rd bundle", "tests/rhythm_doctor/test_runtime.lua")
-        self.assertEqual(command, "cd '/tmp/rd bundle' && lua -e 'include=nil' tests/rhythm_doctor/test_runtime.lua")
+        command = run_hardware_core.isolated_lua_command("/tmp/rd bundle", "tests/rhythm_doctor/test/test_runtime.lua")
+        self.assertEqual(command, "cd '/tmp/rd bundle' && lua -e 'include=nil' tests/rhythm_doctor/test/test_runtime.lua")
 
 
 if __name__ == "__main__":

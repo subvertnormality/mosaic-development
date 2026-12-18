@@ -174,7 +174,7 @@ PERSISTED_PROJECTS = {
     "M-SAVE-001": ("generated-project/autosave.ptn",),
     "M-TRANS-008": ("generated-project/autosave.ptn",),
 }
-PROJECT_GRAPH_COMPARATOR = Path(__file__).with_name("ci") / "compare_ptn_graph.lua"
+PROJECT_GRAPH_COMPARATOR = Path(__file__).parent / "test/ci/compare_ptn_graph.lua"
 
 
 def _symlinked_within(path, root):

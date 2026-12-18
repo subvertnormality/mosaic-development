@@ -16,7 +16,7 @@ local transaction = include("mosaic/lib/optional_config_transaction")
 
 local function workload()
   _MOSAIC_MERGE_WORKLOAD = nil
-  return dofile("../../tests/behaviour/merge_device_workload.lua")
+  return dofile("../../tests/behaviour/test/merge_device_workload.lua")
 end
 
 local function stop_transport()

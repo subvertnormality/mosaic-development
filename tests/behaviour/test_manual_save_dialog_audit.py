@@ -19,7 +19,7 @@ class SaveDialogAuditTest(unittest.TestCase):
   self.tmp=tempfile.TemporaryDirectory();self.addCleanup(self.tmp.cleanup)
   self.run=Path(self.tmp.name);self.case=self.run/'M-MANUAL-SAVE-DIALOG-001-base-midi';self.case.mkdir()
   self.fixture=ROOT/'tests/behaviour/config/manual-save-dialog'
-  cases={name:(ROOT/name).read_bytes() for name in ['tests/behaviour/manual_save_dialog_oracle.py','tests/behaviour/contract/manual_save_dialog_oracle.py','tests/behaviour/frame_oracle.py','tests/behaviour/driver.py','tests/behaviour/ui_map.py','tests/behaviour/manual_save_project_canonical.py','tests/behaviour/persisted_digest.lua']}
+  cases={name:(ROOT/name).read_bytes() for name in ['tests/behaviour/manual_save_dialog_oracle.py','tests/behaviour/contract/manual_save_dialog_oracle.py','tests/behaviour/frame_oracle.py','tests/behaviour/driver.py','tests/behaviour/ui_map.py','tests/behaviour/manual_save_project_canonical.py','tests/behaviour/test/persisted_digest.lua']}
   fixtures={str(p.relative_to(ROOT)):p.read_bytes() for p in self.fixture.rglob('*') if p.is_file()}
   receipt=persist_start_sources(self.run,dict(case_sources=cases,fixture_sources=fixtures,capture_sources={},plan_files={}))
   self.assertEqual(receipt['case_sources'],{k:hashlib.sha256(v).hexdigest() for k,v in cases.items()})
@@ -61,7 +61,9 @@ class SaveDialogAuditTest(unittest.TestCase):
   with self.assertRaisesRegex(ValueError,'Missing contract-owned dialog implementation hash'):self.audit()
  def _legacy_snapshot(self,changed=False):
   legacy_run=self.run/'legacy-run';legacy_run.mkdir(exist_ok=True)
-  files={name:(ROOT/name).read_bytes() for name in ['tests/behaviour/frame_oracle.py','tests/behaviour/driver.py','tests/behaviour/ui_map.py','tests/behaviour/manual_save_project_canonical.py','tests/behaviour/persisted_digest.lua']}
+  files={name:(ROOT/name).read_bytes() for name in ['tests/behaviour/frame_oracle.py','tests/behaviour/driver.py','tests/behaviour/ui_map.py','tests/behaviour/manual_save_project_canonical.py','tests/behaviour/test/persisted_digest.lua']}
+  # Legacy evidence stores the same helper at its pre-move path.
+  files['tests/behaviour/persisted_digest.lua']=files.pop('tests/behaviour/test/persisted_digest.lua')
   old=ROOT/'tests/behaviour/testdata/legacy_manual_save_dialog_oracle.py'
   blob=old.read_bytes()+(b'\\n# changed\\n' if changed else b'')
   files['tests/behaviour/manual_save_dialog_oracle.py']=blob
@@ -104,7 +106,7 @@ class SaveDialogAuditTest(unittest.TestCase):
   (self.case/'results.json').write_text(json.dumps([dict(kind='selected-menu-label',text='Four notes.ptn')] if picker else []))
   original=Path(f['origins'][0]['path'])
   if not original.is_absolute():original=self.fixture/original
-  content=__import__('manual_save_project_canonical').prove(w/'Four notes.ptn',original,self.fixture,ROOT/'tests/behaviour/persisted_digest.lua')
+  content=__import__('manual_save_project_canonical').prove(w/'Four notes.ptn',original,self.fixture,ROOT/'tests/behaviour/test/persisted_digest.lua')
   self.step['output']['binding']['assertion']=dict(kind='manual-save-dialog-persistence',stage='saved',name='Four notes',files=dict(f['original_files']),original_files=f['original_files'],content=content,picker_confirmed=True,held_controls=[],outstanding_notes=False,fixture_sha256=digest(self.fixture/'DERIVATION.json'),citation='manual:save-and-load')
  def test_missing_public_picker_witness_rejected(self):
   self.persistence(False)
@@ -126,10 +128,10 @@ class SaveDialogAuditTest(unittest.TestCase):
  def test_valid_full_decoded_persistence(self):
   self.persistence();self.audit()
  def test_missing_cached_lua_source_rejected(self):
-  p=self.run/'start-source-identity.json';d=json.loads(p.read_text());del d['case_sources']['tests/behaviour/persisted_digest.lua'];p.write_text(json.dumps(d))
+  p=self.run/'start-source-identity.json';d=json.loads(p.read_text());del d['case_sources']['tests/behaviour/test/persisted_digest.lua'];p.write_text(json.dumps(d))
   with self.assertRaisesRegex(ValueError,'Unhashed or changed'):self.audit()
  def test_tampered_lua_source_rejected(self):
-  p=self.run/'case-source/tests/behaviour/persisted_digest.lua';p.write_text(p.read_text()+'-- mutation\n')
+  p=self.run/'case-source/tests/behaviour/test/persisted_digest.lua';p.write_text(p.read_text()+'-- mutation\n')
   with self.assertRaisesRegex(ValueError,'Unhashed or changed'):self.audit()
  def test_changed_runtime_identity_rejected(self):
   self.persistence();p=self.run/'fixture-source/tests/behaviour/config/manual-save-dialog/CANONICAL-RUNTIME.json';d=json.loads(p.read_text());d['binary']['sha256']='0'*64;p.write_text(json.dumps(d))
@@ -173,7 +175,7 @@ class SaveDialogAuditTest(unittest.TestCase):
   out=subprocess.check_output(runtime_command(moved,runtime,'-v'),env=env,text=True).strip()
   self.assertEqual(out,'Lua 5.3.3  Copyright (C) 1994-2016 Lua.org, PUC-Rio')
   q=self.run/'portable-runtime-smoke.ptn';q.write_text('return { { value=1 } }')
-  oracle=ROOT/'tests/behaviour/persisted_digest.lua'
+  oracle=ROOT/'tests/behaviour/test/persisted_digest.lua'
   from manual_save_project_canonical import canonical
   portable=subprocess.check_output(runtime_command(moved,runtime,str(oracle),str(moved/'canonical-runtime'),str(q)),env=env)
   self.assertEqual(portable,canonical(q,self.fixture,oracle))
@@ -201,7 +203,7 @@ assert(found,'Mutant did not touch an actual decoded field');tab.save(data,arg[3
  def test_stock_alias_and_cycle_contract(self):
   from manual_save_project_canonical import canonical
   import subprocess
-  q=self.run/'synthetic.ptn';oracle=ROOT/'tests/behaviour/persisted_digest.lua'
+  q=self.run/'synthetic.ptn';oracle=ROOT/'tests/behaviour/test/persisted_digest.lua'
   # tab.load expands references; repeated aliases compare by complete value.
   q.write_text('return { { {2}, {2} }, { x=1 } }')
   alias=canonical(q,self.fixture,oracle)
@@ -211,7 +213,7 @@ assert(found,'Mutant did not touch an actual decoded field');tab.save(data,arg[3
   with self.assertRaises(subprocess.CalledProcessError):canonical(q,self.fixture,oracle)
  def test_stock_retains_scalar_types_and_every_field(self):
   from manual_save_project_canonical import canonical
-  q=self.run/'synthetic.ptn';oracle=ROOT/'tests/behaviour/persisted_digest.lua'
+  q=self.run/'synthetic.ptn';oracle=ROOT/'tests/behaviour/test/persisted_digest.lua'
   q.write_text('return { { value=1 } }');baseline=canonical(q,self.fixture,oracle)
   for literal in ['"1"','true','1.0']:
    with self.subTest(literal=literal):
@@ -219,7 +221,7 @@ assert(found,'Mutant did not touch an actual decoded field');tab.save(data,arg[3
 
  def test_actual_selected_case_source_inventory_contains_lua(self):
   from manual_case_capture import case_source_paths
-  lua=ROOT/'tests/behaviour/persisted_digest.lua'
+  lua=ROOT/'tests/behaviour/test/persisted_digest.lua'
   self.assertIn(lua,case_source_paths(ROOT,[dict(behaviour_case='M-MANUAL-SAVE-DIALOG-001')]))
   self.assertNotIn(lua,case_source_paths(ROOT,[dict(behaviour_case='M-MANUAL-COURSE-001')]))
 

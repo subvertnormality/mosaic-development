@@ -525,7 +525,7 @@ class TargetedMigrationTests(unittest.TestCase):
         tests = {"tests/behaviour/driver.py": ("100644", "blob", "c" * 40),
                  "tests/behaviour/scale_lock_precedence.py": ("100644", "blob", "d" * 40),
                  "tests/behaviour/ui_migration_gate.py": ("100644", "blob", "f" * 40),
-                 "tests/behaviour/ci/compare_ptn_graph.lua": ("100644", "blob", "0" * 40),
+                 "tests/behaviour/test/ci/compare_ptn_graph.lua": ("100644", "blob", "0" * 40),
                  "tests/behaviour/ci/targeted-ui-migration.py": ("100644", "blob", "1" * 40)}
         case_file = "tests/behaviour/scale_lock_precedence.py"
         with patch.object(targeted, "selected_case_modules", return_value={case_file}):

@@ -694,29 +694,38 @@ features:
   title: Norns Sound Sources with n.b.
   audience: all
   summary: Select an installed supported n.b. voice for internal audio or Crow output.
-  prose: 'Install a supported [n.b.](https://github.com/sixolet/nb/tree/main) mod to sequence internal sound sources or devices connected through Crow. Supported mods include:
+  prose: |
+    Mosaic includes the [n.b. library](https://github.com/sixolet/nb). Install a voice mod, enable it under **SYSTEM > MODS**, and use **SYSTEM > RESTART**. Then open Mosaic and choose the voice in the Channel Editor's device picker. MIDI device JSON files are only needed for named MIDI device configurations.
 
+    Mosaic lists the registered player names below when the corresponding mod is loaded. The picker formats their capitalization for display.
 
-    * [nb_ansible](https://github.com/sixolet/nb_ansible) for Ansible voices.
+    | Voice mod | Player names in Mosaic's allowlist |
+    | --- | --- |
+    | [Ansible](https://github.com/sixolet/nb_ansible) | `ansible 1` through `ansible 4` |
+    | [Emplaitress](https://github.com/sixolet/emplaitress/) | `emplait 1` through `emplait 4` |
+    | [Just Friends](https://github.com/sixolet/nb_jf) | `jf n 1` through `jf n 6`, `jf kit`, `jf poly`, `jf unison`, `jf mpe` |
+    | [Crow](https://github.com/sixolet/nb_crow) | `crow 1/2`, `crow 3/4`, `crow para` |
+    | [Drumcrow](https://github.com/entzmingerc/nb_drumcrow) | `drumcrow 1` through `drumcrow 4` |
+    | [PolyPerc](https://github.com/dstroud/nb_polyperc) | `polyperc 1` |
+    | [Rudiments](https://github.com/entzmingerc/nb_rudiments) | `rudiments 1` through `rudiments 4` |
+    | [Doubledecker](https://github.com/sixolet/doubledecker) | `doubledecker` |
+    | [Oilcan](https://github.com/zjb-s/oilcan) | `Oilcan 1` through `Oilcan 4` |
 
-    * [emplaitress](https://github.com/sixolet/emplaitress/) offers four MI Plaits voices in parallel. Emplaitress''s params can be locked in _Mosaic_. Emplaitress is sensitive to rapid notes. Check playback when using arpeggios, chords or small clock divisions.
+    **Trying a voice outside the allowlist**
 
-    * [nb_jf](https://github.com/sixolet/nb_jf) accesses multiple voice modes from Just Friends, including individual mono voice (with slew), polysynth, kit, and unison modes.
+    1. Install and enable the voice mod, restart norns, then load Mosaic.
+    2. In Maiden's **matron** tab, run this command to see the exact registered names. If the voice is absent here, check **SYSTEM > MODS** and the startup messages in Maiden.
 
-    * [nb_crow](https://github.com/sixolet/nb_crow) for Crow v/8 and envelope functions.
+       ```lua
+       for name in pairs(note_players or {}) do print(name) end
+       ```
 
-    * [nb_drum_crow](https://github.com/entzmingerc/nb_drumcrow) turns a monome crow into a synthesizer.
+    3. In Maiden's file browser, open `code/mosaic/lib/devices/device_descriptors.lua`. Find the `tested_note_players` list. Add the exact name as a quoted, comma-separated entry before the closing brace. For example, the player IDs for nb_mxsamples and nb_tonic are `"mxsamples"` and `"tonic"`.
+    4. Save the file and reload Mosaic. Try the player from the Channel Editor's device picker. Keep a copy of the edit, since Maiden updates may overwrite local changes.
 
-    * [nb_polyperc](https://github.com/dstroud/nb_polyperc) poly perc. Poly perc''s params can be locked in _Mosaic_.
+    A locally added voice is experimental. Playback and which parameters can be locked depend on the player. If it causes trouble, remove its entry, save, and reload Mosaic.
 
-    * [nb_rudiments](https://github.com/entzmingerc/nb_rudiments) percussion synth.
-
-    * [nb_doubledecker](https://github.com/sixolet/doubledecker) 2-layer synth. Doubledecker''s params can be locked in _Mosaic_.
-
-    * [nb_oilcan](https://github.com/zjb-s/oilcan) percussion sync. Oilcan''s params can be locked in _Mosaic_.
-
-
-    For [nb_polyperc](https://github.com/dstroud/nb_polyperc), install it through the [Maiden Project Manager](https://monome.org/docs/norns/maiden/), or run `;install https://github.com/dstroud/nb_polyperc` in the Maiden REPL. Restart norns with `SYSTEM > RESTART` so the installed mod is discovered. Then open `SYSTEM > MODS`, select `nb_polyperc` with E2 and enable it with E3. Restart norns again; Mosaic can then offer Polyperc 1 in the Device picker. One Polyperc voice is enabled by default. To add voices, open `SYSTEM > MODS > NB_POLYPERC` from the K1 menu, press K3 to open the mod menu and adjust E3. See the [norns mod guide](https://monome.org/docs/norns/mods/) for the install, enable and restart sequence. Adding too many internal sound engines to channels can overload norns.'
+    For [nb_polyperc](https://github.com/dstroud/nb_polyperc), install it through the [Maiden Project Manager](https://monome.org/docs/norns/maiden/), or run `;install https://github.com/dstroud/nb_polyperc` in the Maiden REPL. Restart norns with `SYSTEM > RESTART` so the installed mod is discovered. Then open `SYSTEM > MODS`, select `nb_polyperc` with E2 and enable it with E3. Restart norns again; Mosaic can then offer Polyperc 1 in the Device picker. One Polyperc voice is enabled by default. See the [norns mod guide](https://monome.org/docs/norns/mods/) for the install, enable and restart sequence. Adding too many internal sound engines to channels can overload norns.
   musical_use: Assign one internal voice and check playback. Add further voices before increasing chord density or arpeggio rate; multiple sound engines increase norns processing load.
   related:
   - devices

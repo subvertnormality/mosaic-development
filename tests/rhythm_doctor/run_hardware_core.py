@@ -23,7 +23,7 @@ FILES.append("lib/project_lifecycle.lua")
 FILES.append("lib/ui.lua")
 FILES.extend(("lib/pages/trigger_edit_page/trigger_edit_page.lua",
               "lib/pages/trigger_edit_page/trigger_edit_page_ui.lua"))
-TESTS = ["tests/rhythm_doctor/test_" + name + ".lua" for name in
+TESTS = ["tests/rhythm_doctor/test/test_" + name + ".lua" for name in
          ("core", "integration", "lifecycle", "journal", "bank_schema", "paint_boundaries", "paint_transactions",
           "capture_transitions", "assets", "capture_controller", "analysis_controller", "analysis_runtime", "runtime",
           "project_lifecycle_runtime", "ui_adapter", "app_surface",
@@ -59,7 +59,7 @@ def main():
     checked("mkdir -p " + shlex.quote(remote + "/lib/rhythm_doctor") + " " +
             shlex.quote(remote + "/lib/helpers") + " " +
             shlex.quote(remote + "/lib/pages/trigger_edit_page") + " " +
-            shlex.quote(remote + "/tests/rhythm_doctor"))
+            shlex.quote(remote + "/tests/rhythm_doctor/test"))
     identities, results = {}, []
     try:
         with tempfile.TemporaryDirectory(prefix=run_id) as temporary:
@@ -84,7 +84,7 @@ def main():
             checked("rm -f " + shlex.quote(remote + "/" + relative))
         checked("rmdir " + " ".join(shlex.quote(remote + suffix) for suffix in
                 ("/lib/rhythm_doctor", "/lib/helpers", "/lib/pages/trigger_edit_page", "/lib/pages",
-                 "/tests/rhythm_doctor", "/lib", "/tests", "")))
+                 "/tests/rhythm_doctor/test", "/tests/rhythm_doctor", "/lib", "/tests", "")))
     report = dict(run_id=run_id, profile="physical-norns", device=device,
                   source_sha256=identities, tests=results,
                   passed=len(results) == len(TESTS) and all(r["exit_code"] == 0 for r in results),

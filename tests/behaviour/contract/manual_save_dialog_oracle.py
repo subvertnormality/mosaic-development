@@ -61,7 +61,10 @@ def verify_checkpoint(step, observations, path):
     source_files=source.get('case_sources',{})
     shim='tests/behaviour/manual_save_dialog_oracle.py'
     implementation='tests/behaviour/contract/manual_save_dialog_oracle.py'
-    pinned=[shim,'tests/behaviour/frame_oracle.py','tests/behaviour/driver.py','tests/behaviour/ui_map.py','tests/behaviour/manual_save_project_canonical.py','tests/behaviour/persisted_digest.lua']
+    previous_digest = 'tests/behaviour/persisted_digest.lua'
+    relocated_digest = 'tests/behaviour/test/persisted_digest.lua'
+    digest_source = relocated_digest if relocated_digest in source_files else previous_digest
+    pinned=[shim,'tests/behaviour/frame_oracle.py','tests/behaviour/driver.py','tests/behaviour/ui_map.py','tests/behaviour/manual_save_project_canonical.py',digest_source]
     if implementation in source_files:
         pinned.insert(1,implementation)
     else:
@@ -72,7 +75,8 @@ def verify_checkpoint(step, observations, path):
             raise ValueError('Unrecognized or changed legacy flat dialog oracle source')
     for relative in pinned:
         cached=source_root/'case-source'/relative
-        if source_files.get(relative)!=digest(cached):raise ValueError('Unhashed or changed transitive dialog oracle source')
+        if not cached.is_file() or source_files.get(relative)!=digest(cached):
+            raise ValueError('Unhashed or changed transitive dialog oracle source')
     for name in ['DERIVATION.json','Course seed.ptn','Course seed.pset','CANONICAL-RUNTIME.json','canonical-runtime/lua/lib/tabutil.lua']:
         relative='tests/behaviour/config/manual-save-dialog/'+name
         cached=source_root/'fixture-source'/relative
@@ -136,7 +140,7 @@ def verify_checkpoint(step, observations, path):
         spec=spec_from_file_location('frozen_project_canonical',source_root/'case-source/tests/behaviour/manual_save_project_canonical.py');helper=module_from_spec(spec);spec.loader.exec_module(helper)
         original=fixture_source(manifest['origins'][0]['path'])
         if digest(original)!=literal['Four notes.ptn']:raise ValueError('Changed pinned original project bytes')
-        content=helper.prove(witness/'Four notes.ptn',original,fixture,source_root/'case-source/tests/behaviour/persisted_digest.lua')
+        content=helper.prove(witness/'Four notes.ptn',original,fixture,source_root/'case-source'/digest_source)
         if row.get('content')!=content:raise ValueError('Changed complete decoded project proof')
         if not any(x.get('kind')=='selected-menu-label' and x.get('text')=='Four notes.ptn' for x in json.loads((Path(path)/'results.json').read_text())):
             raise ValueError('Named file lacked public picker witness')
